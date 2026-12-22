@@ -46,7 +46,9 @@ window.DEFAULT_ALBUM_CONFIG = {
     body:
       'Desde o instante em que eu te vi naquela igreja, com aquele vestido lindo, enquanto eu te olhava da porta lateral, meu coração soube que você era diferente de tudo.\n\n' +
       'Depois veio o nosso pedido de namoro e, logo no dia seguinte, aquele milkshake no Shake Mix, lá no bairro São João — o primeiro de tantos capítulos lindos que estamos vivendo juntos.\n\n' +
-      'Eu estava completamente apaixonado pelo seu jeito de ser, pelo seu sorriso, pela sua alegria que me contagia e me deixa empolgado, e pela sua beleza, que me deixa sem rumo — e, a cada dia ao seu lado, eu me apaixono um pouco mais.\n\n' +
+      'Eu estava completamente apaixonado pelo seu jeito de ser, pelo seu sorriso, pela sua alegria que me contagia e me deixa empolgado, e pela sua beleza, que me deixa sem rumo.\n\n' +
+      'Logo depois, começamos a nos preparar para o maior acontecimento das nossas vidas: o nosso casamento. Eu me lembro de que não tínhamos praticamente nada, nenhum recurso para bancar coisa alguma — mas tínhamos fé, e isso bastava.\n\n' +
+      'Deus sempre foi o suficiente na nossa vida. Ele sempre foi a nossa rocha e tudo de que precisávamos. E o maior presente que eu tenho é Deus ter permitido que eu encontrasse você. Quanto mais o tempo passa, mais eu te amo.\n\n' +
       'Guardei neste livro um pedacinho da nossa história para que você possa folhear sempre que quiser lembrar o quanto eu te amo.',
     signature: 'Para sempre seu,\nFelipe'
   },
