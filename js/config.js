@@ -5,6 +5,12 @@
 window.DEFAULT_ALBUM_CONFIG = {
   person1: 'Felipe',
   person2: 'Maria Eduarda',
+  /* Capa: foto do casal e versículo */
+  coverPhotoUrl: 'img/foto-0727.jpg',
+  coverVerse:
+    'Aonde quer que tu fores, irei eu; e onde quer que pousares, ali pousarei eu; o teu povo é o meu povo, e o teu Deus é o meu Deus.',
+  coverVerseRef: 'Rute 1:16',
+
   /* Data do casamento (mostrada na capa) */
   weddingDateISO: '2022-12-23T00:00:00',
 

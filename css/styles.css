@@ -43,6 +43,8 @@ html, body {
   color: var(--cream-text);
   font-family: var(--font-serif);
   user-select: none;
+  -webkit-user-select: none; /* Safari ignora o user-select sem prefixo */
+  -webkit-touch-callout: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -531,15 +533,51 @@ html, body {
   pointer-events: none;
 }
 
-.cupid-engraving {
-  width: 148px;
-  height: 86px;
-  margin: 0 auto 8px;
+/* Foto do casal num oval com moldura dourada dupla */
+.cover-photo-frame {
+  width: 132px;
+  height: 162px;
+  margin: 0 auto 12px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e9cf8e 0%, #b8934b 45%, #f1dca4 70%, #9c7a3c 100%);
+  box-shadow:
+    0 6px 16px rgba(60, 25, 15, 0.35),
+    inset 0 0 0 1px rgba(255, 244, 214, 0.6);
 }
 
-.cupid-engraving svg {
+.cover-photo {
+  display: block;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  border: 2px solid #f5eedc;
+  -webkit-user-drag: none;
+}
+
+/* Versículo (Rute 1:16) no lugar do "Ex Libris" */
+.cover-verse {
+  margin: 0 auto 10px;
+  max-width: 230px;
+}
+
+.cover-verse p {
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-dark);
+}
+
+.cover-verse cite {
+  display: block;
+  margin-top: 5px;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .exlibris-label {
@@ -560,7 +598,7 @@ html, body {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: 38px;
+  font-size: 34px;
   line-height: 1.12;
   color: var(--ink-wine);
   margin: 4px 0 8px;
@@ -587,9 +625,10 @@ html, body {
 .exlibris-years {
   margin-top: 8px;
   font-family: 'Playfair Display', var(--font-serif);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--ink-wine);
 }
@@ -2801,4 +2840,25 @@ html, body {
 .flip-photo-image video {
   object-fit: contain;
   background: #000;
+}
+
+/* Imagens do livro não devem ser "arrastadas" pelo navegador ao folhear */
+.book-wrapper img {
+  -webkit-user-drag: none;
+}
+
+/* Campos de texto continuam selecionáveis */
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Telas baixas (iPhone SE e similares): capa um pouco mais compacta */
+@media (max-height: 720px) {
+  .exlibris-bg { padding-top: 18px; padding-bottom: 30px; }
+  .exlibris-card-inner { padding: 12px 12px 34px; }
+  .cover-photo-frame { width: 108px; height: 132px; margin-bottom: 8px; }
+  .cover-verse p { font-size: 11.5px; line-height: 1.38; }
+  .exlibris-owner { font-size: 30px; margin: 2px 0 6px; }
+  .exlibris-edition { display: none; }
 }

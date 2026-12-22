@@ -174,7 +174,10 @@
     document.getElementById('headerCoupleName').textContent = coupleLabel;
 
     // Ex Libris
-    document.getElementById('cupidEngraving').innerHTML = window.AlbumArt.cupidEngraving();
+    const D = window.DEFAULT_ALBUM_CONFIG;
+    document.getElementById('coverPhoto').src = config.coverPhotoUrl || D.coverPhotoUrl;
+    document.getElementById('coverVerse').textContent = `“${config.coverVerse || D.coverVerse}”`;
+    document.getElementById('coverVerseRef').textContent = config.coverVerseRef || D.coverVerseRef;
     document.getElementById('exlibrisOwner').textContent = config.person2;
     document.getElementById('exlibrisFrom').textContent = config.person1;
     const weddingISO = config.weddingDateISO || window.DEFAULT_ALBUM_CONFIG.weddingDateISO;

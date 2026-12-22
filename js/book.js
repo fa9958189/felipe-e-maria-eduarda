@@ -510,6 +510,13 @@ window.AlbumBook = (() => {
     bookWrapper.addEventListener('pointerup', pointerFinish);
     bookWrapper.addEventListener('pointercancel', pointerFinish);
 
+    // Arrastar com o mouse não deve selecionar texto nem arrastar imagens (Safari)
+    const allowSelect = (t) => t && t.closest && t.closest('input, textarea, [contenteditable]');
+    bookWrapper.addEventListener('selectstart', (e) => {
+      if (!allowSelect(e.target)) e.preventDefault();
+    });
+    bookWrapper.addEventListener('dragstart', (e) => e.preventDefault());
+
     // Um arrasto não deve virar um "toque" acidental na borda ou em botões
     bookWrapper.addEventListener(
       'click',
