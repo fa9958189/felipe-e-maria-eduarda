@@ -158,7 +158,7 @@
     document.getElementById('cupidEngraving').innerHTML = window.AlbumArt.cupidEngraving();
     document.getElementById('exlibrisOwner').textContent = config.person2;
     document.getElementById('exlibrisFrom').textContent = config.person1;
-    document.getElementById('exlibrisSince').textContent = `desde ${formatPtDate(config.startDateISO)}`;
+    document.getElementById('exlibrisSince').textContent = `casados em ${formatPtDate(config.weddingDateISO || window.DEFAULT_ALBUM_CONFIG.weddingDateISO)}`;
     document.getElementById('exlibrisInitials').textContent = getInitials(config.person1, config.person2, ' · ');
 
     // Sumário

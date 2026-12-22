@@ -5,6 +5,9 @@
 window.DEFAULT_ALBUM_CONFIG = {
   person1: 'Felipe',
   person2: 'Maria Eduarda',
+  /* Data do casamento (mostrada na capa) */
+  weddingDateISO: '2022-12-23T00:00:00',
+
   startDateISO: '2024-02-12T12:00:00',
   startDateFormatted: '12 de fevereiro de 2024',
   startDateTimeFormatted: 'desde 12 de fevereiro de 2024, às 12:00',
