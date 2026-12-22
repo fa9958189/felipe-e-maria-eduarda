@@ -183,8 +183,10 @@ window.AlbumBook = (() => {
   function resetPageStyles(page) {
     page.classList.remove('is-current', 'is-turning', 'is-under', 'show-back');
     page.style.transform = '';
-    page.style.removeProperty('--turn');
-    page.style.removeProperty('--shade');
+    const light = page.querySelector(':scope > .page-turn-light');
+    const shade = page.querySelector(':scope > .page-under-shade');
+    if (light) light.style.opacity = '';
+    if (shade) shade.style.opacity = '';
   }
 
   function syncMedia() {
@@ -237,7 +239,9 @@ window.AlbumBook = (() => {
     syncMedia();
   }
 
-  /* progress: 0 = página ainda deitada à direita, 1 = virada por completo */
+  /* progress: 0 = página ainda deitada à direita, 1 = virada por completo.
+     A cada quadro só mudam transform e opacidade, que o celular anima na
+     placa de vídeo sem redesenhar o conteúdo da página. */
   function renderTurn(progress) {
     if (!turn) return;
     turn.progress = Math.max(0, Math.min(1, progress));
@@ -246,11 +250,14 @@ window.AlbumBook = (() => {
     const t = turn.direction === 'next' ? turn.progress : 1 - turn.progress;
     const angle = -t * MAX_ANGLE;
     const lift = Math.sin(t * Math.PI); // 0 nas pontas, 1 no meio do giro
-    turn.turning.style.transform =
-      `perspective(1700px) rotateY(${angle.toFixed(2)}deg) translateZ(${(lift * 2).toFixed(2)}px)`;
-    turn.turning.style.setProperty('--turn', lift.toFixed(3));
-    turn.turning.classList.toggle('show-back', t > 0.5);
-    turn.under.style.setProperty('--shade', (1 - t).toFixed(3));
+    turn.turning.style.transform = `perspective(1700px) rotateY(${angle.toFixed(2)}deg)`;
+    turn.light.style.opacity = lift.toFixed(3);
+    turn.shade.style.opacity = (1 - t).toFixed(3);
+    const back = t > 0.5;
+    if (back !== turn.back) {
+      turn.back = back;
+      turn.turning.classList.toggle('show-back', back);
+    }
   }
 
   function beginTurn(direction, targetIndex) {
@@ -265,7 +272,18 @@ window.AlbumBook = (() => {
     under.classList.add('is-under');
     turning.classList.add('is-turning');
 
-    turn = { turning, under, direction, target: targetIndex, progress: 0, goal: null, raf: 0 };
+    turn = {
+      turning,
+      under,
+      light: turning.querySelector(':scope > .page-turn-light'),
+      shade: under.querySelector(':scope > .page-under-shade'),
+      back: false,
+      direction,
+      target: targetIndex,
+      progress: 0,
+      goal: null,
+      raf: 0
+    };
     renderTurn(0);
   }
 
@@ -340,9 +358,13 @@ window.AlbumBook = (() => {
     pageChangeListeners.push(fn);
   }
 
-  /* ------------------ Folhear com o dedo (acompanha em tempo real) ------------------ */
+  /* ------------------ Folhear com o dedo (acompanha em tempo real) ------------------
+     No iPhone o Safari "rouba" o arrasto horizontal e cancela os eventos de
+     ponteiro (pointercancel), por isso a página voltava sozinha. No toque
+     usamos touchstart/touchmove com preventDefault assim que o gesto é
+     horizontal; o mouse continua com eventos de ponteiro.
+     ------------------------------------------------------------------ */
   function bindInteractivePageDrag() {
-    let pointerId = null;
     let tracking = false;
     let decidedAxis = false;
     let startX = 0;
@@ -357,29 +379,32 @@ window.AlbumBook = (() => {
     // parado continua funcionando como clique normal.
     const NON_DRAG = 'input, textarea, select, video, .modal-backdrop';
 
-    bookWrapper.addEventListener('pointerdown', (e) => {
-      if (e.button && e.button !== 0) return;
-      if (e.target.closest(NON_DRAG)) return;
+    function dragStart(x, y, target) {
+      if (target && target.closest && target.closest(NON_DRAG)) return false;
       settleTurn();
       tracking = true;
       decidedAxis = false;
-      pointerId = e.pointerId;
-      startX = lastX = e.clientX;
-      startY = e.clientY;
+      startX = lastX = x;
+      startY = y;
       lastTime = performance.now();
       velocity = 0;
-    });
+      return true;
+    }
 
-    bookWrapper.addEventListener('pointermove', (e) => {
-      if (!tracking || e.pointerId !== pointerId) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
+    // Retorna true quando o gesto é do livro (horizontal) e o navegador não deve rolar
+    function dragMove(x, y) {
+      if (!tracking) return false;
+      const dx = x - startX;
+      const dy = y - startY;
 
       if (!decidedAxis) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) {
+          // Ainda indefinido: segura o navegador se parece horizontal
+          return Math.abs(dx) >= Math.abs(dy) && dx !== 0;
+        }
         if (Math.abs(dy) > Math.abs(dx)) {
           tracking = false; // gesto vertical: deixa a página rolar
-          return;
+          return false;
         }
         decidedAxis = true;
         if (dx < 0 && currentPage < totalPages - 1) {
@@ -388,32 +413,31 @@ window.AlbumBook = (() => {
           beginTurn('prev', currentPage - 1);
         } else {
           tracking = false;
-          return;
+          return true;
         }
-        try { bookWrapper.setPointerCapture(pointerId); } catch (_) {}
       }
 
       const now = performance.now();
       const dt = Math.max(1, now - lastTime);
-      velocity = velocity * 0.6 + ((lastX - e.clientX) / dt) * 0.4;
-      lastX = e.clientX;
+      velocity = velocity * 0.6 + ((lastX - x) / dt) * 0.4;
+      lastX = x;
       lastTime = now;
 
       const width = bookWrapper.clientWidth || 360;
       const progress = turn.direction === 'next' ? -dx / (width * 0.9) : dx / (width * 0.9);
       renderTurn(progress);
-    });
+      return true;
+    }
 
-    function release(e) {
-      if (!tracking || (e && e.pointerId !== pointerId)) return;
+    function dragEnd() {
+      if (!tracking) return;
       tracking = false;
-      try { bookWrapper.releasePointerCapture(pointerId); } catch (_) {}
       if (!decidedAxis || !turn) return;
 
       suppressClickUntil = performance.now() + 350;
-      const flick = turn.direction === 'next' ? velocity > 0.45 : velocity < -0.45;
-      const flickBack = turn.direction === 'next' ? velocity < -0.45 : velocity > 0.45;
-      const commit = !flickBack && (turn.progress > 0.3 || (flick && turn.progress > 0.04));
+      const flick = turn.direction === 'next' ? velocity > 0.35 : velocity < -0.35;
+      const flickBack = turn.direction === 'next' ? velocity < -0.35 : velocity > 0.35;
+      const commit = !flickBack && (turn.progress > 0.3 || (flick && turn.progress > 0.03));
 
       if (commit) {
         playPageTurnSound();
@@ -423,11 +447,68 @@ window.AlbumBook = (() => {
       }
     }
 
-    bookWrapper.addEventListener('pointerup', release);
-    bookWrapper.addEventListener('pointercancel', release);
-    bookWrapper.addEventListener('lostpointercapture', (e) => {
-      if (tracking && decidedAxis) release(e);
+    /* --- Toque (iPhone / Android) --- */
+    let touchId = null;
+    bookWrapper.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length > 1) {
+          // Dois dedos: cancela o folhear (zoom/pinça)
+          if (tracking) dragEnd();
+          touchId = null;
+          return;
+        }
+        const t = e.changedTouches[0];
+        if (dragStart(t.clientX, t.clientY, e.target)) touchId = t.identifier;
+      },
+      { passive: true }
+    );
+
+    bookWrapper.addEventListener(
+      'touchmove',
+      (e) => {
+        if (touchId === null) return;
+        const t = Array.from(e.changedTouches).find((c) => c.identifier === touchId);
+        if (!t) return;
+        if (dragMove(t.clientX, t.clientY) && e.cancelable) e.preventDefault();
+      },
+      { passive: false }
+    );
+
+    const touchFinish = (e) => {
+      if (touchId === null) return;
+      if (!Array.from(e.changedTouches).some((c) => c.identifier === touchId)) return;
+      touchId = null;
+      dragEnd();
+    };
+    bookWrapper.addEventListener('touchend', touchFinish);
+    bookWrapper.addEventListener('touchcancel', touchFinish);
+
+    /* --- Mouse / caneta (computador) --- */
+    let pointerId = null;
+    bookWrapper.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // tratado pelos eventos de toque
+      if (e.button && e.button !== 0) return;
+      if (dragStart(e.clientX, e.clientY, e.target)) pointerId = e.pointerId;
     });
+
+    bookWrapper.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || e.pointerId !== pointerId) return;
+      const wasDecided = decidedAxis;
+      dragMove(e.clientX, e.clientY);
+      if (!wasDecided && decidedAxis) {
+        try { bookWrapper.setPointerCapture(pointerId); } catch (_) {}
+      }
+    });
+
+    const pointerFinish = (e) => {
+      if (e.pointerType === 'touch' || e.pointerId !== pointerId) return;
+      pointerId = null;
+      try { bookWrapper.releasePointerCapture(e.pointerId); } catch (_) {}
+      dragEnd();
+    };
+    bookWrapper.addEventListener('pointerup', pointerFinish);
+    bookWrapper.addEventListener('pointercancel', pointerFinish);
 
     // Um arrasto não deve virar um "toque" acidental na borda ou em botões
     bookWrapper.addEventListener(

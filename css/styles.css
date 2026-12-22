@@ -328,6 +328,7 @@ html, body {
 .book-page.is-current {
   visibility: visible;
   z-index: 2;
+  will-change: transform; /* já fica em camada própria: a virada começa sem engasgo */
 }
 
 .book-page.is-under {
@@ -340,8 +341,7 @@ html, body {
   z-index: 5;
   will-change: transform;
   cursor: grabbing;
-  box-shadow: calc(4px + var(--turn, 0) * 22px) 0 calc(12px + var(--turn, 0) * 30px)
-    rgba(0, 0, 0, calc(0.3 + var(--turn, 0) * 0.3));
+  box-shadow: 14px 0 34px rgba(0, 0, 0, 0.45);
 }
 
 /* Brilho/sombra no papel enquanto ele dobra */
@@ -351,6 +351,7 @@ html, body {
   z-index: 80;
   pointer-events: none;
   opacity: 0;
+  will-change: opacity;
   background: linear-gradient(
     to right,
     rgba(0, 0, 0, 0.28) 0%,
@@ -360,9 +361,7 @@ html, body {
   );
 }
 
-.book-page.is-turning > .page-turn-light {
-  opacity: var(--turn, 0);
-}
+
 
 /* Verso da folha: aparece quando ela passa da metade do giro */
 .page-turn-back {
@@ -387,12 +386,11 @@ html, body {
   z-index: 80;
   pointer-events: none;
   opacity: 0;
+  will-change: opacity;
   background: linear-gradient(to right, rgba(20, 4, 10, 0.55) 0%, rgba(20, 4, 10, 0.25) 55%, rgba(20, 4, 10, 0.05) 100%);
 }
 
-.book-page.is-under > .page-under-shade {
-  opacity: var(--shade, 0);
-}
+
 
 /* Dynamic glossy highlight while turning */
 .book-page::after {
@@ -584,6 +582,16 @@ html, body {
   font-style: italic;
   color: var(--ink-muted);
   margin-top: 4px;
+}
+
+.exlibris-years {
+  margin-top: 8px;
+  font-family: 'Playfair Display', var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-wine);
 }
 
 .exlibris-edition {

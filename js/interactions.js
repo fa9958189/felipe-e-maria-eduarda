@@ -58,6 +58,23 @@
     return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
   }
 
+  /* "4 anos de casados". Nos 30 dias antes do aniversário de casamento já
+     mostra o ano que estão completando ("completando 4 anos de casados"). */
+  function weddingYearsLabel(isoString) {
+    const wed = new Date(isoString);
+    if (Number.isNaN(wed.getTime())) return '';
+    const now = new Date();
+    let years = now.getFullYear() - wed.getFullYear();
+    const thisYearAnniversary = new Date(now.getFullYear(), wed.getMonth(), wed.getDate());
+    if (now < thisYearAnniversary) years -= 1;
+    const nextAnniversary = new Date(wed.getFullYear() + years + 1, wed.getMonth(), wed.getDate());
+    const daysToNext = Math.ceil((nextAnniversary - now) / 86400000);
+    const plural = (n) => `${n} ${n === 1 ? 'ano' : 'anos'} de casados`;
+    if (daysToNext <= 30) return `completando ${plural(years + 1)}`;
+    if (years < 1) return 'recém-casados';
+    return plural(years);
+  }
+
   function formatPtDateTime(isoString) {
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return config.startDateTimeFormatted;
@@ -160,7 +177,9 @@
     document.getElementById('cupidEngraving').innerHTML = window.AlbumArt.cupidEngraving();
     document.getElementById('exlibrisOwner').textContent = config.person2;
     document.getElementById('exlibrisFrom').textContent = config.person1;
-    document.getElementById('exlibrisSince').textContent = `casados em ${formatPtDate(config.weddingDateISO || window.DEFAULT_ALBUM_CONFIG.weddingDateISO)}`;
+    const weddingISO = config.weddingDateISO || window.DEFAULT_ALBUM_CONFIG.weddingDateISO;
+    document.getElementById('exlibrisSince').textContent = `casados em ${formatPtDate(weddingISO)}`;
+    document.getElementById('exlibrisYears').textContent = weddingYearsLabel(weddingISO);
     document.getElementById('exlibrisInitials').textContent = getInitials(config.person1, config.person2, ' · ');
 
     // Sumário
