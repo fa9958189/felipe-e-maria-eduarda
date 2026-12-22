@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nosso Álbum Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ambient romantic background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-spotlight"></div>
+    <div class="ambient-vignette"></div>
+    <div class="ambient-particles" id="ambientParticles"></div>
+  </div>
+
+  <!-- Top Header matching reference screenshots -->
+  <header class="top-header">
+    <div class="top-header-left">
+      <button class="icon-pill-btn" id="btnSound" title="Som de folhear" aria-label="Alternar som">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="top-title-wrap">
+      <span class="couple-header-name" id="headerCoupleName">Felipe &amp; Maria Eduarda</span>
+      <span class="header-sep" id="headerSep" hidden>—</span>
+      <span class="chapter-header-name" id="headerChapterName"></span>
+    </div>
+
+    <div class="top-header-right">
+      <button class="icon-pill-btn" id="btnCustomize" title="Personalizar álbum" aria-label="Personalizar álbum">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Book Stage (Full-height physical book experience) -->
+  <main class="book-stage" id="bookStage">
+    <!-- Left navigation arrow (desktop) -->
+    <button class="side-nav-btn side-nav-prev" id="btnPrev" aria-label="Página anterior" title="Página anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Physical Book Frame -->
+    <div class="book-wrapper" id="bookWrapper">
+      <div class="book-cover-frame">
+        <div class="book-spine-shadow"></div>
+        <!-- Subtle left/right page edge touch zones for effortless tapping like an e-book -->
+        <button class="page-edge-zone edge-left" id="edgePrev" aria-label="Voltar página"></button>
+        <button class="page-edge-zone edge-right" id="edgeNext" aria-label="Avançar página"></button>
+
+        <div class="book-pages-stack" id="bookPages">
+
+          <!-- PAGE 0: EX LIBRIS (Inside Burgundy Cover) -->
+          <section class="book-page page-exlibris" data-page="0" data-chapter="">
+            <div class="page-inner exlibris-bg">
+              <div class="endpaper-pattern" aria-hidden="true"></div>
+              <div class="endpaper-border" aria-hidden="true"></div>
+
+              <div class="exlibris-card">
+                <div class="exlibris-card-inner">
+                  <div class="cupid-engraving" id="cupidEngraving"></div>
+                  <p class="exlibris-label">EX · LIBRIS</p>
+                  <p class="exlibris-belongs">Este álbum pertence a</p>
+                  <h1 class="exlibris-owner" id="exlibrisOwner">Maria Eduarda</h1>
+                  <div class="gold-divider-mini">
+                    <span></span><i>♥</i><span></span>
+                  </div>
+                  <p class="exlibris-from">com todo o amor de <strong id="exlibrisFrom">Felipe</strong></p>
+                  <p class="exlibris-since" id="exlibrisSince">desde 12 de fevereiro de 2024</p>
+                  <p class="exlibris-edition">EXEMPLAR ÚNICO · Nº 1</p>
+                </div>
+
+                <!-- Glossy Burgundy Wax Seal -->
+                <button class="wax-seal-btn" id="exlibrisSeal" title="Abrir o álbum" aria-label="Abrir o álbum">
+                  <span class="wax-ribbon wax-ribbon-left"></span>
+                  <span class="wax-ribbon wax-ribbon-right"></span>
+                  <span class="wax-body">
+                    <span class="wax-sparkle"></span>
+                    <span class="wax-ring"></span>
+                    <span class="wax-initials" id="exlibrisInitials">F · M</span>
+                  </span>
+                </button>
+              </div>
+
+              <p class="page-hint-bottom">Arraste a página ou toque no selo para folhear →</p>
+            </div>
+          </section>
+
+          <!-- PAGE 1: SUMÁRIO (Pure Classic Book Table of Contents) -->
+          <section class="book-page page-parchment page-sumario" data-page="1" data-chapter="Sumário">
+            <div class="page-inner parchment-surface">
+              <div class="parchment-frame">
+                <span class="corner-dot tl"></span>
+                <span class="corner-dot tr"></span>
+                <span class="corner-dot bl"></span>
+                <span class="corner-dot br"></span>
+
+                <div class="sumario-header">
+                  <p class="sumario-eyebrow" id="sumarioEyebrow">O ÁLBUM DE EDU &amp; ANA</p>
+                  <h2 class="sumario-title">Sumário</h2>
+                  <div class="sumario-flourish">
+                    <svg viewBox="0 0 220 20" fill="none">
+                      <path d="M10 10 C 45 10, 55 3, 85 10 C 95 12, 100 10, 104 10" stroke="#b59457" stroke-width="1" stroke-linecap="round"/>
+                      <path d="M210 10 C 175 10, 165 3, 135 10 C 125 12, 120 10, 116 10" stroke="#b59457" stroke-width="1" stroke-linecap="round"/>
+                      <path d="M110 14.5 C 110 14.5, 104.5 10.8, 104.5 7.5 C 104.5 5.6, 106 4.5, 107.6 4.5 C 108.8 4.5, 109.6 5.2, 110 6 C 110.4 5.2, 111.2 4.5, 112.4 4.5 C 114 4.5, 115.5 5.6, 115.5 7.5 C 115.5 10.8, 110 14.5, 110 14.5 Z" fill="#b59457"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <ol class="sumario-list" id="sumarioList">
+                  <!-- Populated from config.js -->
+                </ol>
+
+                <div class="sumario-footer-ornament" aria-hidden="true">
+                  <svg viewBox="0 0 220 34" fill="none">
+                    <path d="M40 18 Q 75 24, 100 17" stroke="#b59457" stroke-width="1.1" fill="none"/>
+                    <path d="M180 18 Q 145 24, 120 17" stroke="#b59457" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="64" cy="17" rx="5" ry="2.2" transform="rotate(-25 64 17)" fill="#c7a565"/>
+                    <ellipse cx="78" cy="21" rx="5" ry="2.2" transform="rotate(20 78 21)" fill="#c7a565"/>
+                    <ellipse cx="90" cy="16" rx="4.5" ry="2" transform="rotate(-18 90 16)" fill="#c7a565"/>
+                    <ellipse cx="156" cy="17" rx="5" ry="2.2" transform="rotate(25 156 17)" fill="#c7a565"/>
+                    <ellipse cx="142" cy="21" rx="5" ry="2.2" transform="rotate(-20 142 21)" fill="#c7a565"/>
+                    <ellipse cx="130" cy="16" rx="4.5" ry="2" transform="rotate(18 130 16)" fill="#c7a565"/>
+                    <circle cx="110" cy="17" r="6.5" fill="#d8b673" stroke="#a68142" stroke-width="1"/>
+                    <circle cx="110" cy="17" r="3" fill="#b38844"/>
+                  </svg>
+                </div>
+
+                <span class="page-number">2</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: CAPÍTULO I — JUNTOS HÁ... (Clock Tower + Live Flip Counter) -->
+          <section class="book-page page-clock" data-page="2" data-chapter="Juntos há...">
+            <div class="page-inner clock-scene">
+              <div class="clock-scene-art" id="clockSceneArt"></div>
+
+              <div class="clock-tower-overlay">
+                <div class="tower-bell-zone" id="towerBell" title="Tocar o sino">
+                  <span class="bell-ring-halo"></span>
+                </div>
+
+                <div class="analog-clock-face" id="analogClock">
+                  <div class="clock-hand hand-hour" id="handHour"></div>
+                  <div class="clock-hand hand-minute" id="handMinute"></div>
+                  <div class="clock-hand hand-second" id="handSecond"></div>
+                  <div class="clock-center-pin"></div>
+                </div>
+
+                <div class="flip-counter-board">
+                  <div class="flip-row flip-row-major">
+                    <div class="flip-unit">
+                      <div class="flip-box" id="cntYears">0</div>
+                      <span class="flip-label">ANOS</span>
+                    </div>
+                    <div class="flip-unit">
+                      <div class="flip-box" id="cntMonths">0</div>
+                      <span class="flip-label">MESES</span>
+                    </div>
+                    <div class="flip-unit">
+                      <div class="flip-box" id="cntDays">0</div>
+                      <span class="flip-label">DIAS</span>
+                    </div>
+                  </div>
+                  <div class="flip-row flip-row-minor">
+                    <div class="flip-unit">
+                      <div class="flip-box small" id="cntHours">00</div>
+                      <span class="flip-label">HORAS</span>
+                    </div>
+                    <div class="flip-unit">
+                      <div class="flip-box small" id="cntMinutes">00</div>
+                      <span class="flip-label">MIN</span>
+                    </div>
+                    <div class="flip-unit">
+                      <div class="flip-box small" id="cntSeconds">00</div>
+                      <span class="flip-label">SEG</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="clock-quote-block">
+                <p class="clock-couple-tag" id="clockCoupleTag">EDU &amp; ANA</p>
+                <p class="clock-quote" id="clockQuote"></p>
+                <div class="gold-divider-mini light">
+                  <span></span><i>♥</i><span></span>
+                </div>
+                <p class="clock-since-date" id="clockSinceDate"></p>
+              </div>
+
+              <span class="page-number light">3</span>
+            </div>
+          </section>
+
+          <!-- PAGE 3: CAPÍTULO II — O PRIMEIRO OLHAR (A Igreja & o Vestido Lindo) -->
+          <section class="book-page page-story-church" data-page="3" data-chapter="O primeiro olhar">
+            <div class="page-inner story-church-scene">
+              <div class="story-full-art" id="churchSceneArt"></div>
+              <div class="church-light-motes" id="churchMotes" aria-hidden="true"></div>
+
+              <div class="story-header-overlay">
+                <p class="story-eyebrow">CAPÍTULO II · ONDE TUDO COMEÇOU</p>
+                <h2 class="story-title">O primeiro olhar</h2>
+                <div class="gold-divider-mini light">
+                  <span></span><i>✦</i><span></span>
+                </div>
+              </div>
+
+              <div class="story-bottom-card">
+                <div class="story-mini-photo-wrap" id="storyChurchPhotoSlot" title="Toque para ampliar">
+                  <!-- Populated with illustration or user's real photo -->
+                </div>
+                <p class="story-narrative" id="storyChurchText"></p>
+                <p class="story-location-pill">✦ Na porta lateral da igreja · Araguaína, TO</p>
+              </div>
+
+              <span class="page-number light">4</span>
+            </div>
+          </section>
+
+          <!-- PAGE 4: CAPÍTULO III — O PRIMEIRO ENCONTRO (Pedido & Shake Mix) -->
+          <section class="book-page page-story-date" data-page="4" data-chapter="Nosso primeiro encontro">
+            <div class="page-inner story-date-scene">
+              <div class="story-full-art" id="firstDateSceneArt"></div>
+
+              <div class="story-header-overlay">
+                <p class="story-eyebrow">CAPÍTULO III · DO SIM AO MILKSHAKE</p>
+                <h2 class="story-title">Nosso primeiro encontro</h2>
+                <div class="gold-divider-mini light">
+                  <span></span><i>♥</i><span></span>
+                </div>
+              </div>
+
+              <div class="story-bottom-card warm">
+                <div class="story-mini-photo-wrap" id="storyDatePhotoSlot" title="Toque para ampliar">
+                  <!-- Populated with illustration or user's real photo -->
+                </div>
+                <p class="story-narrative" id="storyDateText"></p>
+                <p class="story-location-pill">♥ Shake Mix · Bairro São João · Araguaína, TO</p>
+              </div>
+
+              <span class="page-number light">5</span>
+            </div>
+          </section>
+
+          <!-- PAGE 5: CAPÍTULO IV — O NOSSO MAPA (Araguaína, TO: Igreja -> Cidade Nova -> São João / Shake Mix) -->
+          <section class="book-page page-map" data-page="5" data-chapter="O mapa da nossa história">
+            <div class="page-inner map-scene">
+              <div class="map-parchment-frame">
+                <div class="map-header">
+                  <p class="map-eyebrow">ARAGUAÍNA · TOCANTINS</p>
+                  <h2 class="map-title">O mapa da nossa história</h2>
+                  <div class="gold-divider-mini">
+                    <span></span><i>✦</i><span></span>
+                  </div>
+                </div>
+
+                <!-- Interactive Illustrated Map of Araguaína, TO -->
+                <div class="vintage-map-viewport" id="vintageMapViewport">
+                  <div class="vintage-map-svg" id="vintageMapSvg"></div>
+                  <div class="map-pins-layer" id="mapPinsLayer"></div>
+
+                  <!-- Animated Journey Banner inside Map -->
+                  <div class="map-journey-chip" id="mapJourneyChip">
+                    <span class="journey-dot"></span>
+                    <span id="mapJourneyLabel">Cidade Nova → Bairro São João (Shake Mix)</span>
+                  </div>
+
+                  <!-- Floating Postcard Tooltip -->
+                  <div class="map-postcard" id="mapPostcard" hidden>
+                    <button class="postcard-close" id="postcardClose" aria-label="Fechar">×</button>
+                    <span class="postcard-badge" id="postcardBadge">Capítulo</span>
+                    <h3 class="postcard-place" id="postcardPlace">Lugar</h3>
+                    <p class="postcard-date" id="postcardDate"></p>
+                    <p class="postcard-note" id="postcardNote"></p>
+                  </div>
+                </div>
+
+                <!-- Map Footer: Replay Route Animation & Add Place -->
+                <div class="map-footer-bar">
+                  <button class="subtle-parchment-btn primary-replay" id="btnReplayRoute">
+                    ✦ Rever o trajeto
+                  </button>
+                  <button class="subtle-parchment-btn" id="btnAddPlace">＋ Novo lugar</button>
+                </div>
+
+                <span class="page-number">6</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 6: CAPÍTULO V — UMA CARTA PRA VOCÊ (Arched Window + Dove + Wax Envelope) -->
+          <section class="book-page page-letter" data-page="6" data-chapter="Uma carta pra você">
+            <div class="page-inner letter-scene">
+              <div class="letter-scene-art" id="letterSceneArt"></div>
+
+              <div class="letter-header-overlay">
+                <h2 class="letter-scene-title">Chegou uma carta pra você</h2>
+                <div class="gold-divider-mini light">
+                  <span></span><i>♥</i><span></span>
+                </div>
+              </div>
+
+              <div class="letter-interactive-stage" id="letterStage" data-state="arrived">
+                <button class="dove-trigger" id="doveTrigger" title="Receber a carta" aria-label="Receber a carta">
+                  <div class="dove-svg-wrap" id="doveSvgWrap"></div>
+                  <span class="dove-cta" id="doveCta">Toque na pombinha para receber</span>
+                </button>
+
+                <div class="delivered-envelope" id="deliveredEnvelope" role="button" tabindex="0" aria-label="Abrir carta lacrada">
+                  <div class="env-flap"></div>
+                  <div class="env-ribbon-v"></div>
+                  <div class="env-sparkle s1">✦</div>
+                  <div class="env-sparkle s2">✦</div>
+                  <div class="env-sparkle s3">✦</div>
+                  <div class="env-sparkle s4">✦</div>
+
+                  <div class="env-wax-seal" id="envWaxSeal">
+                    <span class="env-wax-initials" id="envWaxInitials">E&amp;A</span>
+                  </div>
+
+                  <div class="env-address">
+                    <p class="env-to">Para: <span id="envToName">Maria Eduarda</span></p>
+                    <p class="env-from">De: <span id="envFromName">Felipe</span></p>
+                  </div>
+
+                  <div class="env-stamp-area">
+                    <div class="env-postmark">
+                      <span>ARAGUAÍNA · TO</span>
+                      <strong id="envDateStamp">12/02/2024</strong>
+                    </div>
+                    <div class="env-photo-stamp" id="envPhotoStamp"></div>
+                  </div>
+                  <span class="env-open-hint">Toque no selo para abrir a carta</span>
+                </div>
+              </div>
+
+              <span class="page-number light">7</span>
+            </div>
+          </section>
+
+          <!-- PAGE 7: CAPÍTULO VI — O NOSSO MURAL (Photo Album Pinboard with 3D Polaroids & Filmstrip) -->
+          <section class="book-page page-mural" data-page="7" data-chapter="O nosso mural">
+            <div class="page-inner mural-scene">
+              <div class="mural-wall-rod"></div>
+              <div class="mural-coffee-cup" aria-hidden="true"></div>
+
+              <div class="mural-header">
+                <p class="mural-eyebrow">NA PAREDE DO CAFÉ</p>
+                <h2 class="mural-title">O nosso mural</h2>
+                <div class="gold-divider-mini light">
+                  <span></span><i>♥</i><span></span>
+                </div>
+                <p class="mural-subtitle">Toque numa foto e leia o verso</p>
+              </div>
+
+              <div class="mural-board-frame">
+                <div class="mural-board-linen" id="muralBoard">
+                  <!-- Populated dynamically with Polaroids, 35mm Filmstrip & Stamp Photos -->
+                </div>
+              </div>
+
+              <div class="mural-actions">
+                <button class="subtle-gold-btn" id="btnAddPhoto">
+                  <span>＋</span> Adicionar foto ao mural
+                </button>
+              </div>
+
+              <span class="page-number light">8</span>
+            </div>
+          </section>
+
+          <!-- PAGE 8: CAPÍTULO VII — AS PROMESSAS / O CADEADO DO AMOR -->
+          <section class="book-page page-padlock" data-page="8" data-chapter="As promessas">
+            <div class="page-inner padlock-scene">
+              <div class="padlock-scene-art" id="padlockSceneArt"></div>
+              <div class="fireflies-layer" id="firefliesLayer" aria-hidden="true"></div>
+              <div class="river-ripple-layer" id="riverRippleLayer" aria-hidden="true"></div>
+
+              <div class="padlock-header">
+                <p class="padlock-eyebrow">O CADEADO DO AMOR</p>
+                <h2 class="padlock-title">Feche e jogue a chave fora</h2>
+                <div class="gold-divider-mini light">
+                  <span></span><i>♥</i><span></span>
+                </div>
+                <p class="padlock-step-hint" id="padlockStepHint">
+                  <span class="step-badge">1</span> toque no cadeado para trancar
+                </p>
+              </div>
+
+              <div class="padlock-interactive-zone" id="padlockZone" data-stage="open">
+                <button class="heart-padlock-btn" id="heartPadlockBtn" aria-label="Trancar o cadeado do amor">
+                  <div class="padlock-svg-wrap" id="padlockSvgWrap"></div>
+                </button>
+
+                <button class="golden-key-btn" id="goldenKeyBtn" hidden aria-label="Jogar a chave no rio">
+                  <div class="key-svg-wrap" id="keySvgWrap"></div>
+                  <span class="key-label">Jogar no rio</span>
+                </button>
+              </div>
+
+              <div class="promises-ribbon-bar" id="promisesBar">
+                <button class="promises-open-btn" id="btnOpenPromises">
+                  <span>♥</span> Ler nossas promessas
+                </button>
+                <button class="promises-reset-btn" id="btnResetPadlock" hidden title="Refazer ritual">
+                  ↺
+                </button>
+              </div>
+
+              <span class="page-number light">9</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right navigation arrow (desktop) -->
+    <button class="side-nav-btn side-nav-next" id="btnNext" aria-label="Próxima página" title="Próxima página">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Minimal Book Page Scrubber (just like the reference book) -->
+  <footer class="book-footer-bar">
+    <div class="page-scrubber" id="pageScrubber" aria-label="Progresso das páginas"></div>
+    <p class="swipe-whisper" id="swipeWhisper">Deslize para folhear</p>
+  </footer>
+
+  <!-- MODAL 1: Opened Love Letter -->
+  <div class="modal-backdrop" id="letterModal" hidden>
+    <div class="parchment-modal letter-sheet-modal">
+      <button class="modal-close-btn" data-close="letterModal" aria-label="Fechar carta">×</button>
+      <p class="letter-sheet-eyebrow">UMA CARTA PRA VOCÊ</p>
+      <h3 class="letter-sheet-salutation" id="letterSalutation">Meu amor, Maria Eduarda</h3>
+      <div class="gold-divider-mini"><span></span><i>♥</i><span></span></div>
+      <div class="letter-sheet-body" id="letterBody"></div>
+      <p class="letter-sheet-sign" id="letterSignature">Para sempre seu,<br />Felipe</p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 3D Flip Photo Lightbox (Front & Back "Verso") -->
+  <div class="modal-backdrop" id="photoModal" hidden>
+    <div class="photo-flip-modal">
+      <button class="modal-close-btn light" data-close="photoModal" aria-label="Fechar foto">×</button>
+      <div class="photo-flip-scene" id="photoFlipScene">
+        <div class="photo-flip-card" id="photoFlipCard">
+          <div class="photo-flip-face photo-flip-front">
+            <div class="flip-photo-image" id="flipPhotoImage"></div>
+            <p class="flip-photo-caption" id="flipPhotoCaption">nós dois</p>
+            <span class="flip-tap-hint">Toque para virar e ler o verso ↻</span>
+          </div>
+          <div class="photo-flip-face photo-flip-back">
+            <div class="verso-stamp">♥</div>
+            <p class="verso-date" id="versoDate"></p>
+            <p class="verso-location" id="versoLocation"></p>
+            <div class="gold-divider-mini"><span></span><i>✦</i><span></span></div>
+            <p class="verso-note" id="versoNote"></p>
+            <span class="flip-tap-hint">Toque para ver a foto ↻</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Promises Modal -->
+  <div class="modal-backdrop" id="promisesModal" hidden>
+    <div class="parchment-modal promises-sheet-modal">
+      <button class="modal-close-btn" data-close="promisesModal" aria-label="Fechar promessas">×</button>
+      <p class="letter-sheet-eyebrow">O CADEADO DO AMOR</p>
+      <h3 class="letter-sheet-salutation">Nossas Promessas</h3>
+      <div class="gold-divider-mini"><span></span><i>♥</i><span></span></div>
+      <ul class="promises-list" id="promisesList"></ul>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Add New Place to Map -->
+  <div class="modal-backdrop" id="addPlaceModal" hidden>
+    <div class="parchment-modal form-modal">
+      <button class="modal-close-btn" data-close="addPlaceModal" aria-label="Fechar">×</button>
+      <h3 class="form-modal-title">Adicionar lugar em Araguaína</h3>
+      <form id="addPlaceForm" class="vintage-form">
+        <label>
+          <span>Nome do lugar / bairro</span>
+          <input type="text" id="placeNameInput" placeholder="Ex: Parque Cimba, Via Lago..." required />
+        </label>
+        <label>
+          <span>Tipo</span>
+          <select id="placeTypeInput">
+            <option value="visited">Memória vivida</option>
+            <option value="dream">Nosso próximo passeio</option>
+          </select>
+        </label>
+        <label>
+          <span>Momento / Data</span>
+          <input type="text" id="placeDateInput" placeholder="Ex: Domingo à tarde" />
+        </label>
+        <label>
+          <span>História desse lugar</span>
+          <textarea id="placeNoteInput" rows="3" placeholder="Conte o que tornou esse lugar especial..." required></textarea>
+        </label>
+        <button type="submit" class="vintage-submit-btn">Fixar no mapa ♥</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Add Photo to Mural -->
+  <div class="modal-backdrop" id="addPhotoModal" hidden>
+    <div class="parchment-modal form-modal">
+      <button class="modal-close-btn" data-close="addPhotoModal" aria-label="Fechar">×</button>
+      <h3 class="form-modal-title">Adicionar foto ao mural</h3>
+      <form id="addPhotoForm" class="vintage-form">
+        <label>
+          <span>Escolha uma foto do seu aparelho</span>
+          <input type="file" id="photoFileInput" accept="image/*" required />
+        </label>
+        <label>
+          <span>Legenda da frente</span>
+          <input type="text" id="photoCaptionInput" placeholder="Ex: nosso milkshake" required />
+        </label>
+        <label>
+          <span>Data</span>
+          <input type="text" id="photoDateInput" placeholder="Ex: 14 de junho de 2025" />
+        </label>
+        <label>
+          <span>Mensagem no verso</span>
+          <textarea id="photoNoteInput" rows="3" placeholder="O que você quer lembrar desse momento?" required></textarea>
+        </label>
+        <button type="submit" class="vintage-submit-btn">Colocar no mural ♥</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Customize Album -->
+  <div class="modal-backdrop" id="customizeModal" hidden>
+    <div class="parchment-modal form-modal">
+      <button class="modal-close-btn" data-close="customizeModal" aria-label="Fechar">×</button>
+      <h3 class="form-modal-title">Personalizar Álbum</h3>
+      <form id="customizeForm" class="vintage-form">
+        <div class="form-two-col">
+          <label>
+            <span>Seu nome</span>
+            <input type="text" id="cfgPerson1" required />
+          </label>
+          <label>
+            <span>Nome do seu amor</span>
+            <input type="text" id="cfgPerson2" required />
+          </label>
+        </div>
+        <label>
+          <span>Início da história (data e hora)</span>
+          <input type="datetime-local" id="cfgStartDate" required />
+        </label>
+        <label>
+          <span>Frase do relógio</span>
+          <textarea id="cfgQuote" rows="2"></textarea>
+        </label>
+        <label>
+          <span>Sua carta de amor</span>
+          <textarea id="cfgLetter" rows="4"></textarea>
+        </label>
+        <div class="form-actions-row">
+          <button type="button" class="vintage-secondary-btn" id="btnResetDefaults">Restaurar padrão</button>
+          <button type="submit" class="vintage-submit-btn">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/illustrations.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/interactions.js"></script>
+</body>
+</html>
