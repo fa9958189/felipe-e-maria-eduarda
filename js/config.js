@@ -11,6 +11,13 @@ window.DEFAULT_ALBUM_CONFIG = {
     'Aonde quer que tu fores, irei eu; e onde quer que pousares, ali pousarei eu; o teu povo é o meu povo, e o teu Deus é o meu Deus.',
   coverVerseRef: 'Rute 1:16',
 
+  /* Música de fundo (YouTube) — começa no primeiro toque na página */
+  music: {
+    youtubeId: 'T9oUj8G1LJY',
+    title: "If Ain't Got You",
+    artist: 'Rainsomn'
+  },
+
   /* Data do casamento (mostrada na capa) */
   weddingDateISO: '2022-12-23T00:00:00',
 
