@@ -24,12 +24,11 @@
   let player = null;
   let ready = false;
   let soundOn = !(btnSound && btnSound.classList.contains('muted'));
-  let heldByVideo = false; // o vídeo do mural (com som) está tocando
-  let watchdog = 0;
+    let watchdog = 0;
 
   const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
   const isPlaying = () => state() === YT.PlayerState.PLAYING;
-  const shouldPlay = () => soundOn && !heldByVideo;
+  const shouldPlay = () => soundOn; // os vídeos do mural são mudos: a música nunca pausa por eles
 
   function setNeedsTap(on) {
     root.classList.toggle('needs-tap', on);
@@ -81,27 +80,6 @@
     if (muted || (!isPlaying() && state() !== YT.PlayerState.BUFFERING)) play(true);
   }
   ['touchend', 'click', 'keydown'].forEach((t) => document.addEventListener(t, onGesture, true));
-
-  /* O vídeo do mural tem som: pausa a música enquanto ele toca */
-  document.addEventListener(
-    'play',
-    (e) => {
-      const v = e.target;
-      if (v.tagName !== 'VIDEO' || v.muted) return;
-      heldByVideo = true;
-      if (ready) player.pauseVideo();
-    },
-    true
-  );
-  const releaseVideo = (e) => {
-    if (e.target.tagName !== 'VIDEO' || !heldByVideo) return;
-    const loud = [...document.querySelectorAll('video')].some((v) => !v.paused && !v.muted);
-    if (loud) return;
-    heldByVideo = false;
-    play(false);
-  };
-  document.addEventListener('pause', releaseVideo, true);
-  document.addEventListener('ended', releaseVideo, true);
 
   /* Voltou para a aba: tenta retomar */
   document.addEventListener('visibilitychange', () => {

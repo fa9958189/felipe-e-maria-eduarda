@@ -1524,6 +1524,10 @@ html, body {
   background: #2c1e22;
 }
 
+.polaroid-item.is-video .polaroid-photo {
+  aspect-ratio: 3 / 4;
+}
+
 .polaroid-photo img,
 .polaroid-photo video,
 .polaroid-photo svg {

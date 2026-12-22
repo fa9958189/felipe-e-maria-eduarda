@@ -144,13 +144,101 @@ window.DEFAULT_ALBUM_CONFIG = {
     {
       id: 'p8',
       slot: 'video',
-      caption: 'o nosso vídeo ▶',
-      date: 'Em movimento',
-      location: 'Nós dois',
-      note: 'Algumas lembranças merecem mais do que uma foto. Essa aqui tem som, movimento e muito amor.',
+      caption: 'um beijo seu',
+      date: 'Pertinho de você',
+      location: 'Só nós dois',
+      note: 'Bochecha com bochecha, e o mundo inteiro some.',
       artTheme: 'sunset',
       imageUrl: '',
-      videoUrl: 'video/nosso-video.mp4'
+      videoUrl: 'video/video-beijo.mp4'
+    },
+    {
+      id: 'p9',
+      slot: 'video',
+      caption: 'na garupa',
+      date: 'Passeio de moto',
+      location: 'Pelas ruas',
+      note: 'Você na garupa, abraçada em mim. Não importa o destino, importa a companhia.',
+      artTheme: 'sunset',
+      imageUrl: '',
+      videoUrl: 'video/video-moto.mp4'
+    },
+    {
+      id: 'p10',
+      slot: 'video',
+      caption: 'a cara de felicidade dela',
+      date: 'Hora de comer',
+      location: 'Nosso lanche',
+      note: 'Poucas coisas me deixam tão feliz quanto ver esse sorriso.',
+      artTheme: 'cafe',
+      imageUrl: '',
+      videoUrl: 'video/video-felicidade.mp4'
+    },
+    {
+      id: 'p11',
+      slot: 'video',
+      caption: 'meu coração é seu',
+      date: 'Em preto e branco',
+      location: 'Dentro do coração',
+      note: 'Esse coração aí tem dona — e sempre vai ter.',
+      artTheme: 'gala',
+      imageUrl: '',
+      videoUrl: 'video/video-coracao.mp4'
+    },
+    {
+      id: 'p12',
+      slot: 'video',
+      caption: 'pétalas pelo caminho',
+      date: 'Uma surpresa',
+      location: 'Pétalas de rosa',
+      note: 'Um caminho de pétalas para lembrar que você merece todo o carinho do mundo.',
+      artTheme: 'gala',
+      imageUrl: '',
+      videoUrl: 'video/video-petalas.mp4'
+    },
+    {
+      id: 'p13',
+      slot: 'video',
+      caption: 'o nosso sim',
+      date: 'Um dia importante',
+      location: 'Assinando juntos',
+      note: 'Cada assinatura, um passo a mais na vida que a gente sonhou junto.',
+      artTheme: 'lights',
+      imageUrl: '',
+      videoUrl: 'video/video-assinatura.mp4'
+    },
+    {
+      id: 'p14',
+      slot: 'video',
+      caption: 'dia de chuva',
+      date: 'Chuva lá fora',
+      location: 'No quintal',
+      note: 'Até a chuva vira motivo de risada quando é com você.',
+      artTheme: 'beach',
+      imageUrl: '',
+      videoUrl: 'video/video-chuva.mp4'
+    },
+    {
+      id: 'p15',
+      slot: 'video',
+      caption: 'luzes de Natal',
+      date: 'Noite iluminada',
+      location: 'Entre as luzes',
+      note: 'No meio das luzes, o que mais brilha é o seu sorriso.',
+      artTheme: 'lights',
+      imageUrl: '',
+      videoUrl: 'video/video-luzes.mp4'
+    },
+    {
+      id: 'p16',
+      slot: 'video',
+      caption: 'caminhada à noite',
+      date: 'Noite de caminhada',
+      location: 'Pela cidade',
+      note: 'Lado a lado, no mesmo passo — do jeito que a gente vai pela vida.',
+      artTheme: 'neon',
+      imageUrl: '',
+      videoUrl: 'video/video-caminhada.mp4'
     }
   ],
 

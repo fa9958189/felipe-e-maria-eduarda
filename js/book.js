@@ -192,11 +192,8 @@ window.AlbumBook = (() => {
   function syncMedia() {
     pages.forEach((page, idx) => {
       page.querySelectorAll('video').forEach((v) => {
-        if (idx === currentPage && v.autoplay) {
-          v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
+        if (idx !== currentPage) v.pause();
+        else if (v.autoplay) v.play().catch(() => {});
       });
     });
   }

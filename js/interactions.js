@@ -3,7 +3,7 @@
    ========================================================================== */
 
 (() => {
-  const STORAGE_KEY = 'nosso_album_digital_v3';
+  const STORAGE_KEY = 'nosso_album_digital_v4';
 
   function loadConfig() {
     try {
@@ -160,7 +160,12 @@
   /* ------------------ Render Static Artworks & Chapters ------------------ */
   function renderPhotoMedia(photo, { inModal = false } = {}) {
     if (photo.videoUrl) {
-      return `<video src="${photo.videoUrl}#t=0.5" ${inModal ? 'autoplay controls' : 'autoplay muted'} loop playsinline preload="metadata" aria-label="${photo.caption || ''}"></video>`;
+      // vídeos sempre mudos: o som da página é só a música de fundo
+      if (inModal) {
+        return `<video src="${photo.videoUrl}" autoplay muted loop playsinline aria-label="${photo.caption || ''}"></video>`;
+      }
+      // miniatura: só carrega e toca quando aparece na tela (ver updateLazyVideos)
+      return `<video class="lazy-video" data-src="${photo.videoUrl}#t=0.1" muted loop playsinline preload="none" aria-label="${photo.caption || ''}"></video>`;
     }
     if (photo.imageUrl) {
       return `<img src="${photo.imageUrl}" alt="${photo.caption || ''}" loading="lazy" />`;
@@ -399,7 +404,7 @@
       photos.slice(7).forEach((photo, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `polaroid-item ${i % 2 === 0 ? 'tilt-left' : 'tilt-right'}`;
+        btn.className = `polaroid-item ${i % 2 === 0 ? 'tilt-left' : 'tilt-right'}${photo.videoUrl ? ' is-video' : ''}`;
         btn.innerHTML = `
           <span class="pushpin"></span>
           <div class="polaroid-photo">${renderPhotoMedia(photo)}</div>
@@ -410,6 +415,45 @@
       });
       board.appendChild(extraRow);
     }
+    observeLazyVideos(board);
+  }
+
+  /* ------------------ Vídeos do mural: tocam só quando visíveis ------------------ */
+  const lazyVideoIO =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              en.target._inView = en.isIntersecting;
+              updateLazyVideo(en.target);
+            });
+          },
+          { rootMargin: '120px 0px' }
+        )
+      : null;
+
+  function updateLazyVideo(v) {
+    const page = v.closest('.book-page');
+    const onCurrentPage = !page || page.classList.contains('is-current');
+    const visible = lazyVideoIO ? v._inView : true;
+    if (onCurrentPage && visible) {
+      if (!v.getAttribute('src')) v.src = v.dataset.src;
+      v.muted = true;
+      v.play().catch(() => {});
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }
+
+  function updateLazyVideos() {
+    document.querySelectorAll('video.lazy-video').forEach(updateLazyVideo);
+  }
+
+  function observeLazyVideos(container) {
+    container.querySelectorAll('video.lazy-video').forEach((v) => {
+      if (lazyVideoIO) lazyVideoIO.observe(v);
+      else updateLazyVideo(v);
+    });
   }
 
   /* ------------------ Interactive Araguaína, TO Map ------------------ */
@@ -533,6 +577,7 @@
 
     // Replay Araguaína Animated Route whenever entering Page 5 (Map) or tapping "Rever o trajeto"
     window.AlbumBook.onPageChange((pageIdx) => {
+      updateLazyVideos();
       if (pageIdx === 5) {
         renderMap(true);
       }
