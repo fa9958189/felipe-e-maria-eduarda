@@ -539,6 +539,9 @@ window.AlbumBook = (() => {
     btnSound.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       btnSound.classList.toggle('muted', !soundEnabled);
+      btnSound.setAttribute('aria-pressed', String(!soundEnabled));
+      // a música de fundo (music.js) escuta este aviso
+      document.dispatchEvent(new CustomEvent('album:sound', { detail: { on: soundEnabled } }));
     });
 
     window.addEventListener('keydown', (e) => {

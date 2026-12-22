@@ -174,8 +174,20 @@ html, body {
   color: var(--gold-light);
 }
 
+.icon-pill-btn .sound-off {
+  display: none;
+}
+
 .icon-pill-btn.muted .sound-wave {
-  opacity: 0.18;
+  display: none;
+}
+
+.icon-pill-btn.muted .sound-off {
+  display: inline;
+}
+
+.icon-pill-btn.muted {
+  color: rgba(247, 239, 226, 0.5);
 }
 
 /* ==========================================================================
@@ -3009,34 +3021,6 @@ input, textarea {
   color: rgba(232, 207, 151, 0.75);
 }
 
-.music-btn {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(232, 207, 151, 0.45);
-  background: rgba(98, 26, 51, 0.6);
-  color: var(--gold-light);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.music-btn svg {
-  width: 13px;
-  height: 13px;
-  grid-area: 1 / 1;
-}
-
-.music-btn .icon-pause,
-.music-player.is-playing .music-btn .icon-play {
-  display: none;
-}
-
-.music-player.is-playing .music-btn .icon-pause {
-  display: block;
-}
-
 /* quando o iPhone exige um toque direto no player */
 .music-hint {
   position: absolute;
@@ -3075,8 +3059,13 @@ input, textarea {
   box-shadow: 0 0 0 3px rgba(232, 207, 151, 0.35), 0 0 14px rgba(232, 207, 151, 0.55);
 }
 
-/* Celular: só o disco e o botão, para não cobrir os pontinhos das páginas */
+/* música desligada pelo botão do topo */
+.music-player.is-off .music-disc {
+  filter: grayscale(1) brightness(0.6);
+}
+
+/* Celular: só o disco, para não cobrir os pontinhos das páginas */
 @media (max-width: 560px) {
   .music-info { display: none; }
-  .music-player { gap: 5px; padding-right: 4px; }
+  .music-player { padding: 3px; }
 }

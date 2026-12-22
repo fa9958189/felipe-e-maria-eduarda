@@ -11,11 +11,11 @@ window.DEFAULT_ALBUM_CONFIG = {
     'Aonde quer que tu fores, irei eu; e onde quer que pousares, ali pousarei eu; o teu povo é o meu povo, e o teu Deus é o meu Deus.',
   coverVerseRef: 'Rute 1:16',
 
-  /* Música de fundo (YouTube) — começa no primeiro toque na página */
+  /* Música de fundo (YouTube) — o botão de volume no topo liga/desliga */
   music: {
-    youtubeId: 'T9oUj8G1LJY',
-    title: "If Ain't Got You",
-    artist: 'Rainsomn'
+    youtubeId: 'HQoB61gvVOw',
+    title: 'Babydoll',
+    artist: 'Jamie Miller'
   },
 
   /* Data do casamento (mostrada na capa) */

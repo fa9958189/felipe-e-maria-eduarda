@@ -1,8 +1,11 @@
 /* ==========================================================================
    MÚSICA DE FUNDO — player do YouTube em forma de disco
-   O navegador não deixa tocar som antes de um toque na página, então a
-   música começa no primeiro toque (no selo, ao arrastar a página etc.).
-   Se o iPhone recusar o play vindo da página, o disco pede um toque direto.
+   - Tenta tocar assim que a página abre.
+   - Se o navegador bloquear som sem toque (iPhone, Android), começa no
+     primeiro toque em qualquer lugar da página.
+   - O botão de volume no topo liga/desliga (música + som de folhear).
+   - Enquanto estiver ligado, a música fica tocando direto (repete sozinha
+     e volta no próximo toque se o celular a pausar).
    ========================================================================== */
 
 (() => {
@@ -14,73 +17,70 @@
     return;
   }
 
-  const disc = document.getElementById('musicDisc');
-  const hint = document.getElementById('musicHint');
+  const btnSound = document.getElementById('btnSound');
   document.getElementById('musicTitle').textContent = music.title || '';
   document.getElementById('musicArtist').textContent = music.artist || '';
 
   let player = null;
   let ready = false;
-  let wantPlay = false;      // pediram para tocar antes do player ficar pronto
-  let userPaused = false;    // a pessoa pausou de propósito
-  let resumeAfterVideo = false;
+  let soundOn = !(btnSound && btnSound.classList.contains('muted'));
+  let heldByVideo = false; // o vídeo do mural (com som) está tocando
   let watchdog = 0;
 
-  const isPlaying = () =>
-    ready && player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const isPlaying = () => state() === YT.PlayerState.PLAYING;
+  const shouldPlay = () => soundOn && !heldByVideo;
 
   function setNeedsTap(on) {
     root.classList.toggle('needs-tap', on);
   }
 
-  function requestPlay() {
-    userPaused = false;
-    if (!ready) {
-      wantPlay = true;
-      return;
-    }
+  /* fromGesture: chamado dentro de um toque (aí o celular deixa tocar som) */
+  function play(fromGesture) {
+    if (!ready || !shouldPlay()) return;
     try {
       player.unMute();
       player.setVolume(100);
       player.playVideo();
     } catch (_) {}
     clearTimeout(watchdog);
-    watchdog = setTimeout(() => {
-      if (!isPlaying() && !userPaused) setNeedsTap(true);
-    }, 1800);
+    if (fromGesture) {
+      watchdog = setTimeout(() => {
+        if (shouldPlay() && !isPlaying()) setNeedsTap(true);
+      }, 1800);
+    }
   }
 
   function pause() {
-    userPaused = true;
     clearTimeout(watchdog);
     setNeedsTap(false);
     if (ready) player.pauseVideo();
   }
 
-  function toggle(e) {
-    e.stopPropagation();
-    if (isPlaying()) pause();
-    else requestPlay();
-  }
-
-  ['musicDiscBtn', 'musicToggle', 'musicBtn'].forEach((id) => {
-    document.getElementById(id).addEventListener('click', toggle);
+  /* Botão de volume do topo */
+  document.addEventListener('album:sound', (e) => {
+    soundOn = !!e.detail.on;
+    root.classList.toggle('is-off', !soundOn);
+    if (soundOn) play(true);
+    else pause();
   });
 
-  /* Primeiro toque em qualquer lugar da página começa a música */
-  let autoStarted = false;
-  function firstGesture(e) {
-    if (autoStarted) return;
-    if (e.target && e.target.closest && e.target.closest('#musicPlayer')) return;
-    autoStarted = true;
-    ['touchend', 'pointerup', 'click', 'keydown'].forEach((t) =>
-      document.removeEventListener(t, firstGesture, true)
-    );
-    requestPlay();
+  /* Tocar no disco (ou no nome da música) faz o mesmo que o botão do topo */
+  ['musicDiscBtn', 'musicToggle'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (btnSound) btnSound.click();
+    });
+  });
+
+  /* Qualquer toque na página: se a música deveria estar tocando e não está, toca */
+  function onGesture(e) {
+    if (e.target && e.target.closest && e.target.closest('#musicPlayer, #btnSound')) return;
+    if (!shouldPlay() || !ready) return;
+    const muted = player.isMuted && player.isMuted();
+    if (muted || (!isPlaying() && state() !== YT.PlayerState.BUFFERING)) play(true);
   }
-  ['touchend', 'pointerup', 'click', 'keydown'].forEach((t) =>
-    document.addEventListener(t, firstGesture, true)
-  );
+  ['touchend', 'click', 'keydown'].forEach((t) => document.addEventListener(t, onGesture, true));
 
   /* O vídeo do mural tem som: pausa a música enquanto ele toca */
   document.addEventListener(
@@ -88,22 +88,25 @@
     (e) => {
       const v = e.target;
       if (v.tagName !== 'VIDEO' || v.muted) return;
-      if (isPlaying()) {
-        resumeAfterVideo = true;
-        player.pauseVideo();
-      }
+      heldByVideo = true;
+      if (ready) player.pauseVideo();
     },
     true
   );
-  const resumeIfNeeded = (e) => {
-    if (e.target.tagName !== 'VIDEO' || !resumeAfterVideo) return;
+  const releaseVideo = (e) => {
+    if (e.target.tagName !== 'VIDEO' || !heldByVideo) return;
     const loud = [...document.querySelectorAll('video')].some((v) => !v.paused && !v.muted);
     if (loud) return;
-    resumeAfterVideo = false;
-    if (!userPaused && ready) player.playVideo();
+    heldByVideo = false;
+    play(false);
   };
-  document.addEventListener('pause', resumeIfNeeded, true);
-  document.addEventListener('ended', resumeIfNeeded, true);
+  document.addEventListener('pause', releaseVideo, true);
+  document.addEventListener('ended', releaseVideo, true);
+
+  /* Voltou para a aba: tenta retomar */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) play(false);
+  });
 
   /* YouTube IFrame API */
   window.onYouTubeIframeAPIReady = () => {
@@ -112,6 +115,7 @@
       height: 200,
       videoId: music.youtubeId,
       playerVars: {
+        autoplay: 1,
         playsinline: 1,
         rel: 0,
         loop: 1,
@@ -123,7 +127,8 @@
         onReady: () => {
           ready = true;
           root.classList.add('is-ready');
-          if (wantPlay) requestPlay();
+          if (shouldPlay()) play(false); // tenta tocar sozinha ao abrir
+          else player.pauseVideo();
         },
         onStateChange: (ev) => {
           const playing = ev.data === YT.PlayerState.PLAYING;
@@ -131,8 +136,9 @@
           if (playing) {
             clearTimeout(watchdog);
             setNeedsTap(false);
+            if (!shouldPlay()) player.pauseVideo();
           }
-          if (ev.data === YT.PlayerState.ENDED && !userPaused) {
+          if (ev.data === YT.PlayerState.ENDED && shouldPlay()) {
             player.seekTo(0);
             player.playVideo();
           }
@@ -150,6 +156,5 @@
   document.head.appendChild(tag);
 
   // evita que um toque no disco vire arrasto de página
-  disc.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
-  hint.addEventListener('click', (e) => e.stopPropagation());
+  document.getElementById('musicDisc').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 })();

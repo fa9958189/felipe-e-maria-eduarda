@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <!-- Ambient romantic background -->
@@ -20,11 +20,13 @@
   <!-- Top Header matching reference screenshots -->
   <header class="top-header">
     <div class="top-header-left">
-      <button class="icon-pill-btn" id="btnSound" title="Som de folhear" aria-label="Alternar som">
+      <button class="icon-pill-btn" id="btnSound" title="Ligar ou desligar a música e o som" aria-label="Ligar ou desligar a música e o som">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          <line class="sound-off" x1="16" y1="9" x2="22" y2="15"></line>
+          <line class="sound-off" x1="22" y1="9" x2="16" y2="15"></line>
         </svg>
       </button>
     </div>
@@ -49,15 +51,11 @@
   <div class="music-player" id="musicPlayer" aria-label="Música de fundo">
     <div class="music-disc" id="musicDisc">
       <div class="music-disc-video"><div id="musicYT"></div></div>
-      <button type="button" class="music-disc-cover" id="musicDiscBtn" aria-label="Tocar ou pausar a música"></button>
+      <button type="button" class="music-disc-cover" id="musicDiscBtn" aria-label="Ligar ou desligar a música"></button>
     </div>
-    <button type="button" class="music-info" id="musicToggle" aria-label="Tocar ou pausar a música">
+    <button type="button" class="music-info" id="musicToggle" aria-label="Ligar ou desligar a música">
       <span class="music-title" id="musicTitle"></span>
       <span class="music-artist" id="musicArtist"></span>
-    </button>
-    <button type="button" class="music-btn" id="musicBtn" aria-label="Tocar ou pausar a música">
-      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
-      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
     </button>
     <span class="music-hint" id="musicHint">toque no disco para ouvir ♪</span>
   </div>
@@ -609,10 +607,10 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=10"></script>
-  <script src="js/illustrations.js?v=10"></script>
-  <script src="js/book.js?v=10"></script>
-  <script src="js/interactions.js?v=10"></script>
-  <script src="js/music.js?v=10"></script>
+  <script src="js/config.js?v=11"></script>
+  <script src="js/illustrations.js?v=11"></script>
+  <script src="js/book.js?v=11"></script>
+  <script src="js/interactions.js?v=11"></script>
+  <script src="js/music.js?v=11"></script>
 </body>
 </html>
