@@ -230,8 +230,12 @@ html, body {
 .book-wrapper {
   width: var(--book-width);
   height: var(--book-height);
-  perspective: 2200px;
   position: relative;
+  touch-action: pan-y;
+}
+
+/* Deixa o navegador cuidar só da rolagem vertical; o gesto horizontal é do livro */
+.book-wrapper * {
   touch-action: pan-y;
 }
 
@@ -250,11 +254,6 @@ html, body {
 .page-edge-zone.edge-right { right: 4px; }
 .page-edge-zone:disabled { pointer-events: none; }
 
-.book-page.dragging {
-  box-shadow: 16px 0 38px rgba(0, 0, 0, 0.56);
-  cursor: grabbing;
-}
-
 .book-cover-frame {
   position: relative;
   width: 100%;
@@ -267,7 +266,6 @@ html, body {
     0 8px 20px rgba(0, 0, 0, 0.45),
     inset 0 1px 1px rgba(255, 224, 178, 0.28),
     inset -3px 0 6px rgba(0, 0, 0, 0.4);
-  transform-style: preserve-3d;
 }
 
 /* Realistic stacked page edges on the right side */
@@ -311,7 +309,6 @@ html, body {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
 }
 
 /* Individual 3D Book Page */
@@ -319,13 +316,82 @@ html, body {
   position: absolute;
   inset: 0;
   transform-origin: left center;
-  transform-style: preserve-3d;
-  transition: transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease;
-  backface-visibility: hidden;
   border-radius: 2px 7px 7px 2px;
   overflow: hidden;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+  visibility: hidden;
+  z-index: 0;
+  cursor: grab;
+}
+
+/* Só ficam visíveis: a página atual, ou as duas envolvidas numa virada */
+.book-page.is-current {
+  visibility: visible;
+  z-index: 2;
+}
+
+.book-page.is-under {
+  visibility: visible;
+  z-index: 1;
+}
+
+.book-page.is-turning {
+  visibility: visible;
+  z-index: 5;
   will-change: transform;
+  cursor: grabbing;
+  box-shadow: calc(4px + var(--turn, 0) * 22px) 0 calc(12px + var(--turn, 0) * 30px)
+    rgba(0, 0, 0, calc(0.3 + var(--turn, 0) * 0.3));
+}
+
+/* Brilho/sombra no papel enquanto ele dobra */
+.page-turn-light {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(255, 248, 232, 0.16) 38%,
+    rgba(0, 0, 0, 0.12) 75%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+.book-page.is-turning > .page-turn-light {
+  opacity: var(--turn, 0);
+}
+
+/* Verso da folha: aparece quando ela passa da metade do giro */
+.page-turn-back {
+  position: absolute;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  display: none;
+  background:
+    linear-gradient(to left, rgba(60, 30, 18, 0.28) 0%, rgba(60, 30, 18, 0) 18%),
+    linear-gradient(135deg, #f4ead6 0%, #e9dcc0 55%, #ddcba8 100%);
+}
+
+.book-page.show-back > .page-turn-back {
+  display: block;
+}
+
+/* Sombra que a folha em movimento projeta na página de baixo */
+.page-under-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to right, rgba(20, 4, 10, 0.55) 0%, rgba(20, 4, 10, 0.25) 55%, rgba(20, 4, 10, 0.05) 100%);
+}
+
+.book-page.is-under > .page-under-shade {
+  opacity: var(--shade, 0);
 }
 
 /* Dynamic glossy highlight while turning */
@@ -344,16 +410,6 @@ html, body {
   opacity: 0.7;
   transition: opacity 0.4s ease;
   z-index: 30;
-}
-
-.book-page.flipped {
-  transform: rotateY(-178deg);
-  pointer-events: none;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
-}
-
-.book-page.turning {
-  box-shadow: 12px 0 32px rgba(0, 0, 0, 0.52);
 }
 
 .page-inner {

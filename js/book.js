@@ -1,7 +1,7 @@
 /* ==========================================================================
    MOTOR 3D REALISTA DE FOLHEAR LIVRO COM O DEDO
    - Arraste o dedo de um lado para o outro e a página acompanha em tempo real
-   - Soltou passando de 22% (ou gesto rápido): vira a página com som de papel
+   - Soltou passando de 30% (ou gesto rápido): vira a página com som de papel
    - Toque nas bordas laterais, setas do teclado ou Sumário
    ========================================================================== */
 
@@ -150,25 +150,60 @@ window.AlbumBook = (() => {
     }
   }
 
-  /* ------------------ Page Stack & Visual State ------------------ */
-  function applyPageStates(animate = true) {
+  /* ------------------ Page Stack & Visual State ------------------
+     Só a página atual fica visível. Durante uma virada aparecem apenas
+     duas: a que está girando (por cima) e a que está embaixo. Cada página
+     que gira usa a própria perspectiva, sem contexto 3D compartilhado, o
+     que evita o bug do Safari no iPhone que desenhava a página errada ou
+     deixava tudo vazio.
+     ------------------------------------------------------------------ */
+  const MAX_ANGLE = 180;
+  let turn = null; // { turning, under, direction, target, progress, goal, raf }
+
+  function decoratePages() {
+    pages.forEach((page) => {
+      if (!page.querySelector(':scope > .page-turn-light')) {
+        const light = document.createElement('div');
+        light.className = 'page-turn-light';
+        page.appendChild(light);
+      }
+      if (!page.querySelector(':scope > .page-turn-back')) {
+        const back = document.createElement('div');
+        back.className = 'page-turn-back';
+        page.appendChild(back);
+      }
+      if (!page.querySelector(':scope > .page-under-shade')) {
+        const shade = document.createElement('div');
+        shade.className = 'page-under-shade';
+        page.appendChild(shade);
+      }
+    });
+  }
+
+  function resetPageStyles(page) {
+    page.classList.remove('is-current', 'is-turning', 'is-under', 'show-back');
+    page.style.transform = '';
+    page.style.removeProperty('--turn');
+    page.style.removeProperty('--shade');
+  }
+
+  function syncMedia() {
     pages.forEach((page, idx) => {
-      page.style.transition = '';
-      page.style.transform = '';
-      page.classList.remove('dragging');
+      page.querySelectorAll('video').forEach((v) => {
+        if (idx === currentPage && v.autoplay) {
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    });
+  }
 
-      if (idx < currentPage) {
-        page.classList.add('flipped');
-        page.style.zIndex = idx + 1;
-      } else {
-        page.classList.remove('flipped');
-        page.style.zIndex = totalPages - idx + 10;
-      }
-
-      if (animate) {
-        page.classList.add('turning');
-        setTimeout(() => page.classList.remove('turning'), 780);
-      }
+  function applyPageStates() {
+    pages.forEach((page, idx) => {
+      resetPageStyles(page);
+      if (idx === currentPage) page.classList.add('is-current');
+      page.setAttribute('aria-hidden', idx === currentPage ? 'false' : 'true');
     });
 
     const activePage = pages[currentPage];
@@ -199,25 +234,105 @@ window.AlbumBook = (() => {
       }
     }
 
-    pageChangeListeners.forEach((fn) => fn(currentPage));
+    syncMedia();
+  }
+
+  /* progress: 0 = página ainda deitada à direita, 1 = virada por completo */
+  function renderTurn(progress) {
+    if (!turn) return;
+    turn.progress = Math.max(0, Math.min(1, progress));
+    // Para "próxima", a página atual gira de 0 a -180.
+    // Para "anterior", a página anterior volta de -180 a 0.
+    const t = turn.direction === 'next' ? turn.progress : 1 - turn.progress;
+    const angle = -t * MAX_ANGLE;
+    const lift = Math.sin(t * Math.PI); // 0 nas pontas, 1 no meio do giro
+    turn.turning.style.transform =
+      `perspective(1700px) rotateY(${angle.toFixed(2)}deg) translateZ(${(lift * 2).toFixed(2)}px)`;
+    turn.turning.style.setProperty('--turn', lift.toFixed(3));
+    turn.turning.classList.toggle('show-back', t > 0.5);
+    turn.under.style.setProperty('--shade', (1 - t).toFixed(3));
+  }
+
+  function beginTurn(direction, targetIndex) {
+    const turning = direction === 'next' ? pages[currentPage] : pages[targetIndex];
+    const under = direction === 'next' ? pages[targetIndex] : pages[currentPage];
+
+    pages.forEach((page) => {
+      if (page !== turning && page !== under) resetPageStyles(page);
+    });
+    resetPageStyles(turning);
+    resetPageStyles(under);
+    under.classList.add('is-under');
+    turning.classList.add('is-turning');
+
+    turn = { turning, under, direction, target: targetIndex, progress: 0, goal: null, raf: 0 };
+    renderTurn(0);
+  }
+
+  function finishTurn(committed) {
+    if (!turn) return;
+    cancelAnimationFrame(turn.raf);
+    const { target } = turn;
+    turn = null;
+    if (committed) {
+      currentPage = target;
+      applyPageStates();
+      pageChangeListeners.forEach((fn) => fn(currentPage));
+    } else {
+      applyPageStates();
+    }
+  }
+
+  function animateTurnTo(goal, onDone) {
+    if (!turn) return;
+    cancelAnimationFrame(turn.raf);
+    turn.goal = goal;
+    const from = turn.progress;
+    const distance = Math.abs(goal - from);
+    const duration = Math.max(160, 620 * distance);
+    const startTs = performance.now();
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+
+    const step = (now) => {
+      if (!turn) return;
+      const k = Math.min(1, (now - startTs) / duration);
+      renderTurn(from + (goal - from) * ease(k));
+      if (k < 1) {
+        turn.raf = requestAnimationFrame(step);
+      } else {
+        onDone();
+      }
+    };
+    turn.raf = requestAnimationFrame(step);
+  }
+
+  // Conclui na hora uma virada em andamento, respeitando para onde ela ia
+  function settleTurn() {
+    if (!turn) return;
+    const committed = turn.goal === null ? turn.progress >= 0.5 : turn.goal === 1;
+    finishTurn(committed);
   }
 
   function goToPage(targetIndex, silent = false) {
+    settleTurn();
     const clamped = Math.max(0, Math.min(totalPages - 1, targetIndex));
     if (clamped === currentPage) {
-      applyPageStates(false);
+      applyPageStates();
       return;
     }
-    currentPage = clamped;
+    const direction = clamped > currentPage ? 'next' : 'prev';
+    beginTurn(direction, clamped);
     if (!silent) playPageTurnSound();
-    applyPageStates(true);
+    animateTurnTo(1, () => finishTurn(true));
   }
 
   function nextPage() {
+    settleTurn();
     if (currentPage < totalPages - 1) goToPage(currentPage + 1);
   }
 
   function prevPage() {
+    settleTurn();
     if (currentPage > 0) goToPage(currentPage - 1);
   }
 
@@ -225,109 +340,106 @@ window.AlbumBook = (() => {
     pageChangeListeners.push(fn);
   }
 
-  /* ------------------ Live Finger-Tracking 3D Page Drag ------------------ */
+  /* ------------------ Folhear com o dedo (acompanha em tempo real) ------------------ */
   function bindInteractivePageDrag() {
-    let dragging = false;
-    let direction = null; // 'next' | 'prev'
-    let dragPage = null;
+    let pointerId = null;
+    let tracking = false;
+    let decidedAxis = false;
     let startX = 0;
     let startY = 0;
-    let startTime = 0;
-    let currentProgress = 0;
-    let decidedAxis = false;
+    let lastX = 0;
+    let lastTime = 0;
+    let velocity = 0; // px/ms, positivo = para a esquerda
+    let suppressClickUntil = 0;
+
+    // O arrasto pode começar em qualquer lugar (inclusive em botões e itens
+    // do sumário); só vira página se o dedo andar na horizontal. Um toque
+    // parado continua funcionando como clique normal.
+    const NON_DRAG = 'input, textarea, select, video, .modal-backdrop';
 
     bookWrapper.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
-      if (e.target.closest('button, a, input, textarea, select, .map-postcard, .delivered-envelope, .sumario-item, .story-mini-photo-wrap')) {
-        return;
-      }
-      dragging = true;
+      if (e.target.closest(NON_DRAG)) return;
+      settleTurn();
+      tracking = true;
       decidedAxis = false;
-      direction = null;
-      dragPage = null;
-      currentProgress = 0;
-      startX = e.clientX;
+      pointerId = e.pointerId;
+      startX = lastX = e.clientX;
       startY = e.clientY;
-      startTime = performance.now();
+      lastTime = performance.now();
+      velocity = 0;
     });
 
     bookWrapper.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!tracking || e.pointerId !== pointerId) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
 
       if (!decidedAxis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        if (Math.abs(dy) > Math.abs(dx) * 1.15) {
-          // Vertical scroll inside mural/content — don't hijack
-          dragging = false;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          tracking = false; // gesto vertical: deixa a página rolar
           return;
         }
         decidedAxis = true;
-
         if (dx < 0 && currentPage < totalPages - 1) {
-          direction = 'next';
-          dragPage = pages[currentPage];
+          beginTurn('next', currentPage + 1);
         } else if (dx > 0 && currentPage > 0) {
-          direction = 'prev';
-          dragPage = pages[currentPage - 1];
+          beginTurn('prev', currentPage - 1);
         } else {
-          dragging = false;
+          tracking = false;
           return;
         }
-
-        dragPage.classList.add('dragging');
-        dragPage.style.transition = 'none';
-        dragPage.style.zIndex = totalPages + 30;
+        try { bookWrapper.setPointerCapture(pointerId); } catch (_) {}
       }
 
-      if (!dragPage) return;
-      const bookWidth = bookWrapper.clientWidth || 360;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTime);
+      velocity = velocity * 0.6 + ((lastX - e.clientX) / dt) * 0.4;
+      lastX = e.clientX;
+      lastTime = now;
 
-      if (direction === 'next') {
-        const progress = Math.max(0, Math.min(1, -dx / (bookWidth * 0.85)));
-        currentProgress = progress;
-        const angle = -progress * 176;
-        dragPage.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
-      } else if (direction === 'prev') {
-        const progress = Math.max(0, Math.min(1, dx / (bookWidth * 0.85)));
-        currentProgress = progress;
-        const angle = -176 + progress * 176;
-        dragPage.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
-      }
+      const width = bookWrapper.clientWidth || 360;
+      const progress = turn.direction === 'next' ? -dx / (width * 0.9) : dx / (width * 0.9);
+      renderTurn(progress);
     });
 
-    function finishDrag() {
-      if (!dragging) return;
-      dragging = false;
+    function release(e) {
+      if (!tracking || (e && e.pointerId !== pointerId)) return;
+      tracking = false;
+      try { bookWrapper.releasePointerCapture(pointerId); } catch (_) {}
+      if (!decidedAxis || !turn) return;
 
-      if (!dragPage) return;
-      const elapsed = Math.max(1, performance.now() - startTime);
-      const isQuickFlick = elapsed < 260 && currentProgress > 0.08;
-      const shouldCommit = currentProgress > 0.22 || isQuickFlick;
+      suppressClickUntil = performance.now() + 350;
+      const flick = turn.direction === 'next' ? velocity > 0.45 : velocity < -0.45;
+      const flickBack = turn.direction === 'next' ? velocity < -0.45 : velocity > 0.45;
+      const commit = !flickBack && (turn.progress > 0.3 || (flick && turn.progress > 0.04));
 
-      dragPage.classList.remove('dragging');
-      dragPage.style.transition = '';
-      dragPage.style.transform = '';
-
-      if (shouldCommit && direction === 'next') {
-        nextPage();
-      } else if (shouldCommit && direction === 'prev') {
-        prevPage();
+      if (commit) {
+        playPageTurnSound();
+        animateTurnTo(1, () => finishTurn(true));
       } else {
-        // Spring back cleanly to current state
-        applyPageStates(false);
+        animateTurnTo(0, () => finishTurn(false));
       }
-
-      dragPage = null;
-      direction = null;
     }
 
-    bookWrapper.addEventListener('pointerup', finishDrag);
-    bookWrapper.addEventListener('pointercancel', finishDrag);
-    bookWrapper.addEventListener('pointerleave', (e) => {
-      if (dragging && e.pointerType === 'mouse') finishDrag();
+    bookWrapper.addEventListener('pointerup', release);
+    bookWrapper.addEventListener('pointercancel', release);
+    bookWrapper.addEventListener('lostpointercapture', (e) => {
+      if (tracking && decidedAxis) release(e);
     });
+
+    // Um arrasto não deve virar um "toque" acidental na borda ou em botões
+    bookWrapper.addEventListener(
+      'click',
+      (e) => {
+        if (performance.now() < suppressClickUntil) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      },
+      true
+    );
   }
 
   function bindNavigationEvents() {
@@ -351,9 +463,10 @@ window.AlbumBook = (() => {
   }
 
   function init() {
+    decoratePages();
     buildScrubber();
     bindNavigationEvents();
-    applyPageStates(false);
+    applyPageStates();
   }
 
   return {
