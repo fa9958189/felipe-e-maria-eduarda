@@ -2571,14 +2571,49 @@ html, body {
 
 .letter-sheet-body {
   margin-top: 14px;
-  font-size: 16.5px;
-  line-height: 1.65;
-  white-space: pre-line;
+  font-size: 16px;
+  line-height: 1.7;
   color: var(--ink-dark);
 }
 
+.letter-sheet-body p + p {
+  margin-top: 12px;
+  text-indent: 1.4em;
+}
+
+/* Letra capitular no começo da carta */
+.letter-sheet-body p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 3.4em;
+  line-height: 0.82;
+  padding: 6px 8px 0 0;
+  color: var(--ink-wine);
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.8);
+}
+
+.letter-sheet-fleuron {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+/* Moldura interna dourada, como papel de carta (fica parada enquanto o texto rola) */
+.letter-sheet-modal {
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 7px #f5ecd6,
+    inset 0 0 0 8px rgba(154, 122, 72, 0.45);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 236, 0.9) 0%, rgba(255, 250, 236, 0) 60%),
+    linear-gradient(160deg, #f8f1df 0%, #ecdfc3 100%);
+}
+
 .letter-sheet-sign {
-  margin-top: 18px;
+  margin-top: 6px;
   text-align: right;
   font-family: var(--font-hand);
   font-size: 24px;

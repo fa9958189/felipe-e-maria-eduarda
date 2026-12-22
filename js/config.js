@@ -44,8 +44,9 @@ window.DEFAULT_ALBUM_CONFIG = {
   letter: {
     salutation: 'Meu amor, Maria Eduarda',
     body:
-      'Desde o instante em que eu te vi naquela igreja, com aquele vestido lindo enquanto eu te olhava da porta lateral, meu coração soube que você era diferente de tudo.\n\n' +
-      'Depois veio o nosso pedido de namoro e, logo no dia seguinte, aquele milkshake no Shake Mix lá no bairro São João — o primeiro de tantos capítulos lindos que estamos vivendo juntos em Araguaína.\n\n' +
+      'Desde o instante em que eu te vi naquela igreja, com aquele vestido lindo, enquanto eu te olhava da porta lateral, meu coração soube que você era diferente de tudo.\n\n' +
+      'Depois veio o nosso pedido de namoro e, logo no dia seguinte, aquele milkshake no Shake Mix, lá no bairro São João — o primeiro de tantos capítulos lindos que estamos vivendo juntos.\n\n' +
+      'Eu estava completamente apaixonado pelo seu jeito de ser, pelo seu sorriso, pela sua alegria que me contagia e me deixa empolgado, e pela sua beleza, que me deixa sem rumo — e, a cada dia ao seu lado, eu me apaixono um pouco mais.\n\n' +
       'Guardei neste livro um pedacinho da nossa história para que você possa folhear sempre que quiser lembrar o quanto eu te amo.',
     signature: 'Para sempre seu,\nFelipe'
   },

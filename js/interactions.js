@@ -244,7 +244,17 @@
     document.getElementById('envPhotoStamp').innerHTML = window.AlbumArt.romanticPhotoSvg('sunset');
 
     document.getElementById('letterSalutation').textContent = config.letter.salutation;
-    document.getElementById('letterBody').textContent = config.letter.body;
+    const letterBody = document.getElementById('letterBody');
+    letterBody.innerHTML = '';
+    config.letter.body
+      .split(/\n\s*\n/)
+      .map((par) => par.trim())
+      .filter(Boolean)
+      .forEach((par) => {
+        const p = document.createElement('p');
+        p.textContent = par;
+        letterBody.appendChild(p);
+      });
     document.getElementById('letterSignature').innerHTML = config.letter.signature.replace(/\n/g, '<br />');
 
     // Cap VII — Padlock Bridge Page
