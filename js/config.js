@@ -8,10 +8,11 @@ window.DEFAULT_ALBUM_CONFIG = {
   /* Data do casamento (mostrada na capa) */
   weddingDateISO: '2022-12-23T00:00:00',
 
-  startDateISO: '2024-02-12T12:00:00',
-  startDateFormatted: '12 de fevereiro de 2024',
-  startDateTimeFormatted: 'desde 12 de fevereiro de 2024, às 12:00',
-  startDateShort: '12.02.2024',
+  /* Contador "Juntos há...", envelope e cadeado contam a partir do casamento */
+  startDateISO: '2022-12-23T00:00:00',
+  startDateFormatted: '23 de dezembro de 2022',
+  startDateTimeFormatted: 'desde 23 de dezembro de 2022',
+  startDateShort: '23.12.2022',
 
   clockQuote:
     'O tempo passou e só confirmou o que a gente já sentia lá no começo: era mesmo pra ser.',

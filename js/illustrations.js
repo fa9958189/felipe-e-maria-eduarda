@@ -688,7 +688,7 @@ window.AlbumArt = (() => {
     </svg>`;
   }
 
-  function goldenHeartPadlockSvg(initials = 'E ♥ A', dateText = '12.02.2024') {
+  function goldenHeartPadlockSvg(initials = 'F ♥ M', dateText = '23.12.2022') {
     return `
     <svg viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>

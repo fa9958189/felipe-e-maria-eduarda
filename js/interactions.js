@@ -63,6 +63,8 @@
     if (Number.isNaN(d.getTime())) return config.startDateTimeFormatted;
     const hh = String(d.getHours()).padStart(2, '0');
     const mm = String(d.getMinutes()).padStart(2, '0');
+    // Meia-noite significa "só a data": não mostra o horário
+    if (hh === '00' && mm === '00') return `desde ${formatPtDate(isoString)}`;
     return `desde ${formatPtDate(isoString)}, às ${hh}:${mm}`;
   }
 
